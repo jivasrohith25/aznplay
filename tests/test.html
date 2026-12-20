@@ -1,0 +1,70 @@
+<!DOCTYPE html><html><body><pre id="out">running</pre>
+<iframe id="f" src="../index.html" style="width:390px;height:844px" allow="autoplay"></iframe>
+<script>
+const log = [];
+const ok = (name, cond, info = '') => log.push(`${cond ? 'PASS' : 'FAIL'} ${name} ${info}`);
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+document.getElementById('f').onload = async () => {
+  const w = document.getElementById('f').contentWindow, d = w.document;
+  try {
+    await sleep(800); const St = w.eval("S");
+    for (const ext of ['mp3', 'm4a', 'flac']) {
+      const b = await (await fetch('t.' + ext)).blob();
+      const tg = await w.readTags(new File([b], 't.' + ext));
+      ok(`tags ${ext}`, tg.title === 'Test ' + ext && tg.artist === 'Tester' && tg.album === 'Fixtures' && tg.trackNo === 3 && tg.art?.size > 0, JSON.stringify({ ...tg, art: tg.art?.size + ' ' + tg.art?.type }));
+      // cover decodes as image
+      if (tg.art) { const ok2 = await new Promise(r => { const i = new Image(); i.onload = () => r(i.width === 200); i.onerror = () => r(false); i.src = URL.createObjectURL(tg.art); }); ok(`cover image ${ext}`, ok2); }
+      await w.importFiles([new File([b], 't.' + ext, { type: b.type })]);
+    }
+    ok('library count', St.tracks.size === 3, St.tracks.size);
+    ok('durations', [...St.tracks.values()].every(t => t.duration > 4.5 && t.duration < 5.6), [...St.tracks.values()].map(t => t.duration.toFixed(2)).join(','));
+    ok('album grouped', w.albums().length === 1 && w.albums()[0].ids.length === 3);
+    // real playback of each format
+    const a = d.getElementById('audio');
+    for (let i = 0; i < 3; i++) {
+      w.playList([...St.tracks.keys()], i); await sleep(1500);
+      ok(`plays ${w.eval('cur()').title}`, !a.paused && a.currentTime > 0.5 && !a.error, `t=${a.currentTime.toFixed(2)} err=${a.error?.code}`);
+    }
+    // auto-advance at end
+    w.playList([...St.tracks.keys()], 0); await sleep(300); const first = w.eval('cur()').id; a.currentTime = 4.7; await sleep(1500);
+    ok('auto next on end', w.eval('cur()').id !== first && !a.paused);
+    // repeat one
+    St.repeat = 'one'; const rid = w.eval('cur()').id; a.currentTime = a.duration - 0.2; await sleep(1200);
+    ok('repeat one', w.eval('cur()').id === rid && !a.paused && a.currentTime < 2); St.repeat = 'off';
+    // end of queue stops
+    St.qi = St.queue.length - 1; w.load(true); await sleep(400); a.currentTime = a.duration - 0.2; await sleep(1200);
+    ok('stops at end (repeat off)', a.paused);
+    // shuffle keeps current and all items
+    w.playList([...St.tracks.keys()], 1); await sleep(200); const c = w.eval('cur()').id; w.toggleShuffle();
+    ok('shuffle keeps current', w.eval('cur()').id === c && St.queue.length === 3); w.toggleShuffle(); ok('unshuffle restores', St.queue.join() === [...St.tracks.keys()].join() && w.eval('cur()').id === c);
+    // queue ops
+    const ids = [...St.tracks.keys()]; w.playList([ids[0]], 0); await sleep(200); w.addToQueue(ids[1]); w.playNext(ids[2]);
+    ok('play next / add to queue', St.queue.join() === [ids[0], ids[2], ids[1]].join());
+    // prev restarts when >3s
+    a.currentTime = 3.5; await sleep(200); w.prev(); await sleep(200); ok('prev restarts track', w.eval('cur()').id === ids[0] && a.currentTime < 1);
+    // likes + playlists
+    w.toggleLike(ids[0]); ok('like', St.liked.has(ids[0]));
+    w.prompt = () => 'Road trip'; const p = await w.newPlaylist(); await w.addIds(p, [ids[1], ids[2]]);
+    ok('playlist', St.playlists.length === 1 && p.ids.length === 2);
+    // UI renders all views without errors
+    for (const tab of ['home', 'search', 'library']) { w.go(tab); ok(`render ${tab}`, d.getElementById('view').children.length > 0); }
+    for (const lt of ['songs', 'albums', 'artists', 'playlists']) { St.libTab = lt; w.render(); ok(`library ${lt}`, d.getElementById('view').innerText.length > 10); }
+    w.go('library', { type: 'playlist', key: p.id }); ok('playlist page', d.getElementById('view').innerText.includes('Road trip'));
+    w.go('search'); const q = d.getElementById('q'); q.value = 'm4a'; q.dispatchEvent(new Event('input')); ok('search', d.getElementById('results').innerText.includes('Test m4a'));
+    // LRC parser + lyric sync
+    const L = w.parseLrc('[00:01.00]one\n[00:02.50]two\n[00:04.00][00:05.00]three');
+    ok('lrc parse', L.length === 4 && L[1].t === 2.5 && L[3].text === 'three');
+    // persistence after reload
+    await w.deleteTrack(ids[2]); ok('delete track', St.tracks.size === 2 && !p.ids.includes(ids[2]));
+    document.getElementById('f').onload = async () => {
+      await sleep(1200); const w2 = document.getElementById('f').contentWindow;
+      ok('persists after reload', w2.eval("S").tracks.size === 2 && w2.eval("S").playlists.length === 1 && w2.eval("S").liked.size === 1);
+      ok('service worker', !!(await w2.navigator.serviceWorker.getRegistration()));
+      const cached = await (await caches.open('chord-v1')).keys(); ok('offline cache', cached.length === 7, cached.length);
+      w2.indexedDB.deleteDatabase('chord'); w2.localStorage.clear();
+      document.getElementById('out').textContent = 'DONE\n' + log.join('\n');
+    };
+    w.location.reload();
+  } catch (e) { document.getElementById('out').textContent = 'DONE\nERROR ' + e.stack + '\n' + log.join('\n'); }
+};
+</script></body></html>

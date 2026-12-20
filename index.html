@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Chord">
+<meta name="theme-color" content="#0b0b10">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="style.css">
+<title>Chord Player</title>
+</head>
+<body>
+<header id="topbar"><h1 id="title">Home</h1><button id="importBtn" class="pill">+ Add music</button></header>
+<input id="fileInput" type="file" accept="audio/*,.mp3,.m4a,.aac,.flac,.wav,.ogg,.opus" multiple hidden>
+
+<main id="view"></main>
+
+<div id="mini" class="hidden">
+  <img id="miniArt" alt="">
+  <div class="miniText"><div id="miniTitle"></div><div id="miniArtist" class="sub"></div></div>
+  <button id="miniPlay" class="icon" aria-label="Play/Pause"></button>
+  <button id="miniNext" class="icon" aria-label="Next">⏭</button>
+  <div id="miniProg"><div></div></div>
+</div>
+
+<nav id="tabs">
+  <button data-tab="home" class="on">⌂<span>Home</span></button>
+  <button data-tab="search">⌕<span>Search</span></button>
+  <button data-tab="library">♫<span>Library</span></button>
+</nav>
+
+<section id="player" class="sheet">
+  <div class="grab" id="closePlayer"><span></span></div>
+  <div id="playerBody">
+    <div id="artWrap"><img id="bigArt" alt=""></div>
+    <div id="lyricsBox" class="hidden"></div>
+    <div class="meta">
+      <div><div id="pTitle"></div><div id="pArtist" class="sub"></div></div>
+      <button id="likeBtn" class="icon" aria-label="Like">♡</button>
+    </div>
+    <input id="seek" type="range" min="0" max="1000" value="0">
+    <div class="times"><span id="tCur">0:00</span><span id="tDur">0:00</span></div>
+    <div class="controls">
+      <button id="shuffleBtn" class="icon small">⤨</button>
+      <button id="prevBtn" class="icon">⏮</button>
+      <button id="playBtn" class="icon big"></button>
+      <button id="nextBtn" class="icon">⏭</button>
+      <button id="repeatBtn" class="icon small">↻</button>
+    </div>
+    <div class="row3">
+      <button id="lyricsBtn" class="pill">Lyrics</button>
+      <button id="queueBtn" class="pill">Up next</button>
+      <button id="sleepBtn" class="pill">Sleep</button>
+    </div>
+    <div id="offsetRow" class="hidden">
+      <button id="offMinus" class="pill">−0.5s</button><span id="offVal">Offset 0.0s</span><button id="offPlus" class="pill">+0.5s</button>
+    </div>
+  </div>
+</section>
+
+<section id="queueSheet" class="sheet">
+  <div class="grab" id="closeQueue"><span></span></div>
+  <h2>Up next</h2>
+  <div id="queueList"></div>
+</section>
+
+<div id="menu" class="hidden"><div id="menuCard"></div></div>
+<div id="toast"></div>
+<audio id="audio" preload="auto" playsinline></audio>
+<script src="app.js"></script>
+</body>
+</html>
