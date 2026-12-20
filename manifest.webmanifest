@@ -1,6 +1,6 @@
 {
-  "name": "Chord Player",
-  "short_name": "Chord",
+  "name": "aznplay",
+  "short_name": "aznplay",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",

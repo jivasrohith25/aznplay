@@ -60,8 +60,8 @@ document.getElementById('f').onload = async () => {
       await sleep(1200); const w2 = document.getElementById('f').contentWindow;
       ok('persists after reload', w2.eval("S").tracks.size === 2 && w2.eval("S").playlists.length === 1 && w2.eval("S").liked.size === 1);
       ok('service worker', !!(await w2.navigator.serviceWorker.getRegistration()));
-      const cached = await (await caches.open('chord-v1')).keys(); ok('offline cache', cached.length === 7, cached.length);
-      w2.indexedDB.deleteDatabase('chord'); w2.localStorage.clear();
+      const cached = await (await caches.open('aznplay-v1')).keys(); ok('offline cache', cached.length === 7, cached.length);
+      w2.indexedDB.deleteDatabase('aznplay'); w2.localStorage.clear();
       document.getElementById('out').textContent = 'DONE\n' + log.join('\n');
     };
     w.location.reload();

@@ -1,18 +1,18 @@
-# Chord Player 🎵
+# aznplay 🎵
 
 **A music player for iPhone. Install it from Safari: no App Store, no Mac, no account.**
 Import your own songs from the Files app, then play them offline with lock-screen controls, synced lyrics, playlists and a queue you can reorder.
 
-![Chord Player screenshots](screenshots/banner.png)
+![aznplay screenshots](screenshots/banner.png)
 
-**▶ Open the app:** https://jivasrohith25.github.io/chord-player/
+**▶ Open the app:** https://jivasrohith25.github.io/aznplay/
 
 ---
 
 ## Install on iPhone (30 seconds)
 1. Open the link above in **Safari**.
 2. Tap the **Share** button, then **Add to Home Screen**, then **Add**.
-3. Open **Chord** from your Home Screen. It runs full-screen like a normal app.
+3. Open **aznplay** from your Home Screen. It runs full-screen like a normal app.
 4. Tap **+ Add music** and pick songs from Files (iCloud Drive, On My iPhone, a USB drive, …).
 
 Your songs are stored inside the app on your phone. Nothing is uploaded anywhere.

@@ -1,13 +1,13 @@
 'use strict';
-/* Chord Player — iPhone PWA music player (local files, synced lyrics, queue, playlists). */
+/* aznplay — iPhone PWA music player (local files, synced lyrics, queue, playlists). */
 
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt = t => { if (!isFinite(t) || t < 0) t = 0; const m = Math.floor(t / 60), s = Math.floor(t % 60); return `${m}:${String(s).padStart(2,'0')}`; };
 const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 const LS = {
-  get: (k, d) => { try { const v = localStorage.getItem('chord.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
-  set: (k, v) => localStorage.setItem('chord.' + k, JSON.stringify(v)),
+  get: (k, d) => { try { const v = localStorage.getItem('aznplay.' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
+  set: (k, v) => localStorage.setItem('aznplay.' + k, JSON.stringify(v)),
 };
 function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove('show'), 1800); }
 
@@ -15,7 +15,7 @@ function toast(msg) { const t = $('#toast'); t.textContent = msg; t.classList.ad
 let db;
 function openDB() {
   return new Promise((res, rej) => {
-    const r = indexedDB.open('chord', 1);
+    const r = indexedDB.open('aznplay', 1);
     r.onupgradeneeded = () => {
       r.result.createObjectStore('tracks', { keyPath: 'id' });
       r.result.createObjectStore('playlists', { keyPath: 'id' });
